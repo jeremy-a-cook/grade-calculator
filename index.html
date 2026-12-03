@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECON 211 Final Exam Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&family=Fira+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and exact, a study tool students trust the week before finals
+   IDEA: a weekly economics magazine's chart page: what would it take
+   PICTURE: the live course % set large, over a line chart of course % against final score that shows the replacement kink
+   COLOUR and TYPE: white ground, ink text, blue line, red tag and marker, blue-grey gridlines; Fira Sans Condensed for headings, numbers and chart, Fira Sans for text
+   LAYOUT: inputs left, result and chart right; target finder below; stacks under 780px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--card:light-dark(#f3f5f7,#1b1f24);--field:light-dark(#ffffff,#121417);--ink:light-dark(#0c0c0c,#eceff1);--mute:light-dark(#53595f,#a6b0b8);--line:light-dark(#d7dde2,#2e353c);--grid:light-dark(#b7c6cf,#3a444d);--blue:light-dark(#006ba2,#5fb0e5);--red:light-dark(#e3120b,#ff4b3e);--warm:light-dark(#c00000,#ff8a80);--shade:light-dark(rgba(0,107,162,.08),rgba(95,176,229,.12))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@supports not (color:light-dark(#000,#fff)){
+:root{--bg:#ffffff;--card:#f3f5f7;--field:#ffffff;--ink:#0c0c0c;--mute:#53595f;--line:#d7dde2;--grid:#b7c6cf;--blue:#006ba2;--red:#e3120b;--warm:#c00000;--shade:rgba(0,107,162,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121417;--card:#1b1f24;--field:#121417;--ink:#eceff1;--mute:#a6b0b8;--line:#2e353c;--grid:#3a444d;--blue:#5fb0e5;--red:#ff4b3e;--warm:#ff8a80;--shade:rgba(95,176,229,.12)}}
+:root[data-theme=dark]{--bg:#121417;--card:#1b1f24;--field:#121417;--ink:#eceff1;--mute:#a6b0b8;--line:#2e353c;--grid:#3a444d;--blue:#5fb0e5;--red:#ff4b3e;--warm:#ff8a80;--shade:rgba(95,176,229,.12)}
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif;overflow-x:clip;border-top:5px solid var(--red)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.big,.answer,.ctitle,.group,.slider label,summary,.fig svg{font-family:"Fira Sans Condensed","Fira Sans",system-ui,sans-serif}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:700;margin:0 0 10px;text-wrap:balance}
+h2{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 12px}
+.lede{max-width:68ch;margin:0;color:var(--mute);font-size:17px}
+.lede b{color:var(--ink);font-weight:600}
+.calc{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
+.card{background:var(--card);border:0;border-top:1px solid var(--ink);border-radius:0;padding:20px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 96px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.field:last-of-type{border-bottom:0}
+label{font-weight:500}
+.hint{display:block;font-size:13px;color:var(--mute);font-weight:400;line-height:1.35}
+input[type=number]{width:100%;font:500 16px "Fira Sans",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--grid);border-radius:0;padding:10px;text-align:right;min-height:44px;font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+input:focus-visible,details summary:focus-visible,.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.group{font-size:14px;font-weight:600;color:var(--ink);margin:16px 0 2px}
+.group:first-child{margin-top:0}
+.note{font-size:13px;color:var(--mute);margin:12px 0 0;line-height:1.45}
+.btn{font:500 15px "Fira Sans",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--grid);border-radius:0;padding:10px 14px;min-height:44px;cursor:pointer;margin-top:14px}
+.btn:hover{border-color:var(--blue)}
+.result{display:flex;flex-wrap:wrap;align-items:flex-end;gap:6px 22px}
+.big{font-size:clamp(56px,8.5vw,92px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:.45em;font-weight:500}
+.rlabel{font-size:14px;color:var(--mute);margin:0 0 4px}
+.rep{margin:10px 0 0;font-size:17px;max-width:60ch}
+.rep b{color:var(--warm);font-weight:600}
+.slider.unset input[type=range]{opacity:.45}
+.wi{color:var(--warm)}
+.rep.warn{color:var(--warm);font-weight:500}
+.slider{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:4px 14px;align-items:center;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.slider label{grid-column:1/-1;font-size:19px;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--red);height:44px;margin:0}
+.chead{margin-top:26px}
+.chead::before{content:"";display:block;width:32px;height:7px;background:var(--red);margin-bottom:10px}
+.ctitle{font-size:19px;font-weight:600;margin:0;line-height:1.2}
+.csub{font-size:14px;color:var(--mute);margin:2px 0 0}
+.fig{position:relative;min-height:320px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.axis{font-size:13px;fill:var(--mute)}
+.atitle{font-size:13px;font-weight:600;fill:var(--ink)}
+.legend[hidden],[hidden]{display:none!important}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:6px}
+.sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.paste{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:6px}
+.paste summary{font-size:17px}
+textarea{width:100%;min-height:64px;font:400 16px "Fira Sans",sans-serif;color:var(--ink);background:var(--field);border:1px dashed var(--grid);border-radius:0;padding:10px;resize:vertical;margin-top:10px}
+textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+kbd{font:inherit;font-weight:600}
+#pasteMsg b{color:var(--ink)}
+#pasteMsg.warn{color:var(--warm)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.source{font-size:13px;color:var(--mute);margin:8px 0 0}
+.needbox{margin-top:28px}.needbox h2{font-size:21px;margin-bottom:10px}
+.need{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.need input{width:110px}
+.answer{font-size:clamp(28px,3.8vw,38px);font-weight:600;line-height:1.1;margin:14px 0 4px;font-variant-numeric:tabular-nums}
+.answer.ok{color:var(--blue)}.answer.no{color:var(--warm)}
+details{margin-top:4px}
+summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+.math{font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+.math code{font-family:inherit;font-weight:600}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+footer p{margin:4px 0;max-width:80ch}
+@media(max-width:780px){.calc{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>How your final exam score could affect your course grade</h1>
+<p class="lede">ECON 211. Problem sets count <b>10%</b>, quizzes <b>10%</b> (your two lowest quiz scores are dropped, and Canvas has already done this in your quiz average), and each of the four exams <b>20%</b>. If your final beats your lowest midterm, <b>the final replaces that midterm</b>, so it counts twice.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="calc">
+<form class="card" id="form" autocomplete="off" novalidate>
+<details class="paste" open><summary>Fill these in from Canvas</summary>
+<p class="note" style="margin-top:0">On your Canvas <b>Grades</b> page (on a computer), press <kbd>Ctrl</kbd>+<kbd>A</kbd> then <kbd>Ctrl</kbd>+<kbd>C</kbd> (<kbd>⌘</kbd>+<kbd>A</kbd>, <kbd>⌘</kbd>+<kbd>C</kbd> on a Mac). Then paste it here.</p>
+<label for="paste" class="sr">Paste your Canvas Grades page</label>
+<textarea id="paste" rows="2" placeholder="Paste your Canvas Grades page here" spellcheck="false"></textarea>
+<p class="note" id="pasteMsg" aria-live="polite"></p>
+</details>
+<div class="group">Your averages so far</div>
+<div class="field"><label for="ps">Problem sets<span class="hint">Canvas average, %</span></label><input id="ps" placeholder="e.g. 88" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="qz">Quizzes<span class="hint">Canvas average, % (2 lowest already dropped)</span></label><input id="qz" placeholder="e.g. 82" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="group">Midterm exams (out of 100)</div>
+<div class="field"><label for="e1">Exam 1</label><input id="e1" placeholder="e.g. 78" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="e2">Exam 2</label><input id="e2" placeholder="e.g. 71" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="field"><label for="e3">Exam 3</label><input id="e3" placeholder="e.g. 85" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<p class="note"><b>Where to find these:</b> on your Canvas Grades page, scroll to the bottom. The Problem Sets and Quizzes rows show your averages as percentages; your exam scores are listed by name above them. Canvas has already dropped your two lowest quiz scores from the Quizzes average, so enter it as it is; don’t drop them again. If some work isn’t graded yet, use your current average, or nudge it if you expect to do better or worse.</p>
+<button type="button" class="btn" id="clr">Clear your numbers</button>
+</form>
+
+<section class="out">
+<div class="slider">
+<label for="fr">If you score this on the final<span class="hint">drag, or type a score from 0 to 100</span></label>
+<input id="fr" type="range" min="0" max="100" step="1" value="80">
+<input id="f" type="number" inputmode="decimal" min="0" max="100" step="any" aria-label="Final exam score">
+</div>
+<div aria-live="polite">
+<p class="rlabel">…your course grade would be</p>
+<div class="result"><div class="big" id="big">–</div></div>
+<p class="rep" id="rep"></p>
+</div>
+<div class="chead"><p class="ctitle">Course grade by final exam score</p><p class="csub">%, at every possible score on the final</p></div>
+<div class="fig"><svg id="chart" role="img" aria-label="Line chart of course grade against final exam score"></svg></div>
+<div class="legend" id="legend" hidden><span><span class="sw" style="background:var(--shade);border:1px solid var(--grid)"></span><span id="shadeLbl">Final replaces your lowest midterm</span></span><span id="lgMark" hidden><span class="sw" style="background:var(--red);border-radius:50%"></span>Score you’re trying</span></div>
+<p class="source">Source: your scores; ECON 211 grading policy</p>
+<div class="card needbox" aria-live="polite">
+<h2>What do you need on the final?</h2>
+<div class="need"><label for="tgt">Course grade you want (%)</label><input id="tgt" placeholder="e.g. 85" type="number" inputmode="decimal" min="0" max="100" step="any"></div>
+<div class="answer" id="ans">–</div>
+<p class="note" id="ansNote"></p>
+</div>
+</section>
+</div>
+</div></main>
+
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+<details><summary>Show the math</summary><div class="math" id="math"></div></details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>This is an estimate to help you plan. Canvas is the official record of your grade.</p>
+<p>The numbers you type never leave your browser: nothing is sent to your instructor, Canvas or anyone else. This page remembers them on this device so you can come back later; on a shared computer, press <b>Clear your numbers</b> when you’re done.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['ps','qz','e1','e2','e3','f','tgt'];
+const KEY='econ211-final-calc-v2';
+const names={ps:'problem set average',qz:'quiz average',e1:'Exam 1',e2:'Exam 2',e3:'Exam 3',f:'final exam score',tgt:'goal'};
+const fmt=x=>(Math.round(x*10)/10).toFixed(1);
+const fmtG=x=>(Math.floor(x*10+1e-7)/10).toFixed(1);
+const fmtT=x=>String(+x.toFixed(2));
+const read=id=>{
+  const el=$(id),s=el.value.trim();let n=null,bad=false;
+  if(el.validity&&el.validity.badInput)bad=true;
+  else if(s!==''){n=Number(s);if(!Number.isFinite(n)||n<0||n>100){bad=true;n=null}}
+  if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+  return{n,bad};
+};
+let msg='Fill in all five boxes to see the chart';
+
+let saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(saved)ids.forEach(k=>{if(saved[k]!=null)$(k).value=saved[k]});
+$('fr').value=$('f').value===''?50:Math.min(100,Math.max(0,Number($('f').value)||0));
+
+function course(ps,qz,ex,f){
+  const low=Math.min(...ex),i=ex.indexOf(low),sum=ex[0]+ex[1]+ex[2],rep=f>low;
+  const examAvg=rep?(sum-low+2*f)/4:(sum+f)/4;
+  return{pct:.1*ps+.1*qz+.8*examAvg,rep,low,i,examAvg,sum};
+}
+function need(ps,qz,ex,t){
+  if(course(ps,qz,ex,0).pct>=t)return{kind:'any'};
+  const top=course(ps,qz,ex,100).pct;
+  if(top<t)return{kind:'no',top};
+  let lo=0,hi=100;
+  for(let k=0;k<50;k++){const m=(lo+hi)/2;if(course(ps,qz,ex,m).pct>=t)hi=m;else lo=m}
+  return{kind:'yes',f:Math.ceil(hi*10-1e-9)/10};
+}
+
+let state=null;
+const chart=$('chart');
+function draw(){
+  const W=chart.clientWidth,H=chart.clientHeight;
+  $('legend').hidden=!state;$('lgMark').hidden=!state||state.f==null;
+  if(!state){chart.innerHTML=`<text class="axis" x="${W/2}" y="${H/2}" text-anchor="middle">${msg}</text>`;chart.setAttribute('aria-label',msg);return}
+  const {ps,qz,ex,f,t}=state,narrow=W<520;
+  const L=14,R=60,T=10,B=52,pw=W-L-R,ph=H-T-B;
+  const c0=course(ps,qz,ex,0).pct,c1=course(ps,qz,ex,100).pct;
+  let y0=Math.max(0,Math.floor((c0-3)/5)*5),y1=Math.min(100,Math.ceil((c1+3)/5)*5);
+  if(t!=null&&t>y1)y1=Math.min(100,Math.ceil(t/5)*5);
+  if(y1-y0<10){y1=Math.min(100,y0+10);y0=y1-10}
+  const X=v=>L+v/100*pw,Y=v=>T+(1-(v-y0)/(y1-y0))*ph;
+  const low=Math.min(...ex),nm='Exam '+(ex.indexOf(low)+1);
+  let desc=`Line chart of course grade against final exam score. Course grade ranges from ${fmtG(c0)}% with a 0 on the final to ${fmtG(c1)}% with a 100.`;
+  if(low<100)desc+=` Finals above ${fmt(low)} replace ${nm}.`;
+  if(f!=null)desc+=` At a final of ${fmt(Math.min(100,Math.max(0,f)))}, your course grade is ${fmtG(course(ps,qz,ex,Math.min(100,Math.max(0,f))).pct)}%.`;
+  if(t!=null)desc+=` Your goal is ${fmtT(t)}%.`;
+  chart.setAttribute('aria-label',desc);
+  const xs=[];for(let v=0;v<=100;v+=1)xs.push(v);if(low>0&&low<100)xs.push(low);xs.sort((a,b)=>a-b);
+  const d=xs.map((v,k)=>(k?'L':'M')+X(v).toFixed(1)+' '+Y(course(ps,qz,ex,v).pct).toFixed(1)).join(' ');
+  const step=(y1-y0)>30?10:5;let g='';
+  for(let v=y0;v<=y1;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text class="axis" x="${W-R+8}" y="${Y(v)+4}" text-anchor="start">${v}</text>`;
+  const xt=narrow?[0,50,100]:[0,20,40,60,80,100];
+  xt.forEach(v=>g+=`<text class="axis" x="${X(v)}" y="${H-B+20}" text-anchor="${v===0?'start':v===100?'end':'middle'}">${v}</text>`);
+  g+=`<line x1="${L}" x2="${W-R}" y1="${T+ph}" y2="${T+ph}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  g+=`<text class="atitle" x="${L+pw/2}" y="${H-6}" text-anchor="middle">${narrow?'Final exam score':'Final exam score (out of 100)'}</text>`;
+  g+=`<text class="atitle" transform="translate(${W-6} ${T+ph/2}) rotate(-90)" text-anchor="middle">Course grade (%)</text>`;
+  const shade=low<100?`<rect x="${X(Math.max(0,low))}" y="${T}" width="${X(100)-X(Math.max(0,low))}" height="${ph}" fill="var(--shade)"/>`:'';
+  let tl='';
+  if(t!=null&&t>=y0&&t<=y1)tl=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".55"/><text class="axis" x="${L+6}" y="${Y(t)-6<T+12?Y(t)+16:Y(t)-6}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">Goal ${fmtT(t)}%</text>`;
+  let mk='';
+  if(f!=null){
+  const fc=Math.min(100,Math.max(0,f)),cp=course(ps,qz,ex,fc).pct,mx=X(fc),my=Y(cp);
+  const anchor=fc>70?'end':'start',lx=fc>70?mx-12:mx+12;
+  mk=`<circle cx="${mx}" cy="${my}" r="7" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`+
+    `<text x="${lx}" y="${my+(fc>70?-12:18)}" text-anchor="${anchor}" font-weight="700" font-size="14" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">${fmt(fc)} → ${fmtG(cp)}%</text>`;
+  }
+  chart.innerHTML=shade+g+tl+`<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="3.5" stroke-linejoin="round"/>`+mk;
+}
+const ro=new ResizeObserver(draw);ro.observe(chart);
+
+function clearOut(){$('big').textContent='–';$('ans').textContent='–';$('ans').className='answer';$('ansNote').textContent='';$('math').textContent='Fill in your scores first.'}
+
+function update(src,ev){
+  if(ev==='input'&&src&&$(src).validity&&$(src).validity.badInput&&document.activeElement===$(src))return;
+  if(src==='fr')$('f').value=$('fr').value;
+  const R={};ids.forEach(k=>R[k]=read(k));
+  if(src==='f'&&R.f.n!=null)$('fr').value=R.f.n;
+  const ps=R.ps.n,qz=R.qz.n,ex=[R.e1.n,R.e2.n,R.e3.n],t=R.tgt.n;
+  const f=R.f.n;
+  $('fr').parentElement.classList.toggle('unset',f==null);
+  try{const o={};ids.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  const bad=['ps','qz','e1','e2','e3','f'].filter(k=>R[k].bad);
+  if(bad.length){
+    const l=bad.map(k=>names[k]),list=l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0];
+    state=null;clearOut();msg='Fix the highlighted box to see the chart';
+    $('rep').textContent=`Check your ${list}: every score must be a number from 0 to 100 (there’s no extra credit).`;$('rep').className='rep warn';
+    draw();return;
+  }
+  if(ps==null||qz==null||ex.some(v=>v==null)){
+    state=null;clearOut();msg='Fill in all five boxes to see the chart';
+    $('rep').textContent='Fill in your problem set and quiz averages and all three midterm scores.';$('rep').className='rep';
+    draw();return;
+  }
+  state={ps,qz,ex,f,t};
+  const b0=course(ps,qz,ex,0),nm='Exam '+(b0.i+1),low=b0.low;
+  $('rep').className='rep';
+  $('shadeLbl').textContent=`Final replaces ${nm} (scores above ${fmt(low)})`;
+  if(f==null){
+    $('big').textContent='–';
+    $('rep').textContent='Drag the slider or type a final exam score above to see your course grade.';
+    $('math').textContent='Pick a final exam score to see the math.';
+  }else{
+  const r=course(ps,qz,ex,f);
+  $('big').innerHTML=fmtG(r.pct)+'<small>%</small>';
+  $('rep').innerHTML=r.rep
+    ?`Your final (${fmt(f)}) <b>replaces ${nm} (${fmt(low)})</b>, so it counts for 40% of your grade.`
+    :`Your final (${fmt(f)}) doesn’t beat your lowest midterm, ${nm} (${fmt(low)}), so it counts once, for 20%.`;
+  const n2=x=>String(+x.toFixed(2)),f2=x=>(Math.round(x*100+1e-7)/100).toFixed(2);
+  const ex4=r.rep?`(${ex.filter((_,k)=>k!==r.i).map(n2).join(' + ')} + ${n2(f)} + ${n2(f)}) ÷ 4`:`(${ex.map(n2).join(' + ')} + ${n2(f)}) ÷ 4`;
+  const parts=[.1*ps,.1*qz,.8*r.examAvg].map(f2),psum=f2(parts.reduce((a,b)=>a+Number(b),0)),tot=f2(r.pct);
+  $('math').innerHTML=`<p>Exam average = ${ex4} = <code>${f2(r.examAvg)}</code>${r.rep?` (${nm} dropped, final counted twice)`:''}</p>
+  <p>Course grade = 10% × ${n2(ps)} (problem sets) + 10% × ${n2(qz)} (quizzes) + 80% × ${f2(r.examAvg)} (exams)</p>
+  <p>= ${parts.join(' + ')} ${psum===tot?'=':'≈'} <code>${tot}%</code></p>
+  <p class="note">Grades on this page are shown to one decimal and rounded down, so ${tot}% appears as ${fmtG(r.pct)}%.</p>`;
+  }
+  if(t==null){$('ans').textContent='–';$('ans').className='answer';$('ansNote').textContent=R.tgt.bad?'Enter a goal from 0 to 100.':'Type the course grade you’re aiming for.'}
+  else{
+    const n=need(ps,qz,ex,t);
+    if(n.kind==='any'){$('ans').textContent='You’ve got it';$('ans').className='answer ok';$('ansNote').textContent=`Even a 0 on the final leaves you at ${fmtG(course(ps,qz,ex,0).pct)}%, at or above ${fmtT(t)}%.`}
+    else if(n.kind==='no'){$('ans').textContent='Out of reach';$('ans').className='answer no';$('ansNote').textContent=`A perfect 100 on the final gets you to ${fmtG(n.top)}%, short of ${fmtT(t)}%.`}
+    else{const rr=course(ps,qz,ex,n.f);$('ans').textContent=`${fmt(n.f)} or higher`;$('ans').className='answer ok';
+      $('ansNote').textContent=rr.rep?`At that score your final replaces ${nm} and counts twice.`:`At that score your final counts once; it would need to beat ${fmt(low)} to replace ${nm}.`}
+  }
+  draw();
+}
+ids.concat('fr').forEach(k=>{$(k).addEventListener('input',()=>update(k,'input'));$(k).addEventListener('change',()=>update(k,'change'));$(k).addEventListener('blur',()=>update(k,'blur'))});
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('clr').addEventListener('click',()=>{
+  ids.forEach(k=>$(k).value='');$('fr').value=50;$('paste').value='';$('pasteMsg').textContent='';
+  update();try{localStorage.removeItem(KEY)}catch(e){}
+  $('ps').focus();
+});
+function parseCanvas(txt){
+  let t=txt.replace(/ /g,' ');
+  const cut=t.search(/Assignments are weighted by group/i);if(cut>=0)t=t.slice(0,cut);
+  const L=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),out={};
+  const num='(\\d+(?:\\.\\d+)?)';
+  const group=(name,key)=>{
+    for(let i=L.length-2;i>=0;i--)if(L[i].toLowerCase()===name){const m=L[i+1].match(new RegExp('^'+num+'\\s*%$'));if(m){out[key]=+m[1];return}}
+    const re=new RegExp('^'+name+'\\s+'+num+'\\s*%','i');for(let i=L.length-1;i>=0;i--){const m=L[i].match(re);if(m){out[key]=+m[1];return}}
+  };
+  group('problem sets','ps');group('quizzes','qz');
+  for(const n of [1,2,3]){
+    const re=new RegExp('^exam\\s*'+n+'(?!\\d)','i'),i=L.findIndex(l=>re.test(l));if(i<0)continue;
+    const seq=[L[i].replace(re,'')].concat(L.slice(i+1,i+8)),j=seq.findIndex(l=>l.includes('/'));if(j<0)continue;
+    const m=((j?seq[j-1]+' ':'')+seq[j]).match(/(\d+(?:\.\d+)?|-|EX)\s*\/\s*(\d+(?:\.\d+)?)/i);
+    if(m&&/^\d/.test(m[1])&&+m[2]>0)out['e'+n]=Math.round(+m[1]/+m[2]*10000)/100;
+  }
+  return{out,whatIf:/Based on What-If scores, the new total/i.test(txt)};
+}
+$('paste').addEventListener('input',()=>{
+  const el=$('paste'),txt=el.value;if(!txt.trim())return;
+  const {out,whatIf}=parseCanvas(txt),msg=$('pasteMsg');el.value='';
+  const label={ps:'problem sets',qz:'quizzes',e1:'Exam 1',e2:'Exam 2',e3:'Exam 3'};
+  const got=Object.keys(label).filter(k=>k in out),miss=Object.keys(label).filter(k=>!(k in out));
+  if(!got.length){msg.className='note warn';msg.textContent='That doesn’t look like a Canvas Grades page. Copy the whole page with Ctrl+A, Ctrl+C and try again, or type your scores below.';return}
+  got.forEach(k=>$(k).value=out[k]);update();
+  let h='<b>Filled in '+got.map(k=>label[k]).join(', ')+'.</b> Check them below.';
+  if(miss.length)h+=' Not found (maybe not graded yet): '+miss.map(k=>label[k]).join(', ')+'.';
+  if(whatIf)h+=' <span class="wi">Your page had What-If scores on, so these may not be your real grades. In Canvas, click “Revert to actual score” and paste again.</span>';
+  msg.className='note';msg.innerHTML=h+' The pasted text isn’t kept.';
+});
+const samples=[
+  ['rep','Your final (100.0) <b>replaces Exam 3 (100.0)</b>, so it counts for 40% of your grade.'],
+  ['rep','Your final (100.0) doesn’t beat your lowest midterm, Exam 3 (100.0), so it counts once, for 20%.'],
+  ['rep','Drag the slider or type a final exam score above to see your course grade.'],
+  ['rep','Fill in your problem set and quiz averages and all three midterm scores.'],
+  ['rep warn','Check your problem set average: every score must be a number from 0 to 100 (there’s no extra credit).']
+];
+const repEl=$('rep'),probe=document.createElement('p');
+probe.setAttribute('aria-hidden','true');
+probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;margin:0';
+repEl.parentElement.style.position='relative';repEl.parentElement.appendChild(probe);
+let lastW=-1;
+function fitRep(force){
+  const w=repEl.getBoundingClientRect().width;
+  if(!w||(w===lastW&&!force))return;lastW=w;
+  probe.style.width=w+'px';let h=0;
+  for(const [c,t] of samples){probe.className=c;probe.innerHTML=t;h=Math.max(h,probe.getBoundingClientRect().height)}
+  repEl.style.minHeight=Math.ceil(h)+'px';
+}
+const repRO=new ResizeObserver(()=>fitRep());repRO.observe(repEl.parentElement);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitRep(true));
+update();fitRep(true);
+}
+</script>
+</body></html>
