@@ -46,6 +46,7 @@ input:focus-visible,details summary:focus-visible,.btn:focus-visible{outline:3px
 .rep{margin:10px 0 0;font-size:17px;max-width:60ch}
 .rep b{color:var(--warm);font-weight:600}
 .slider.unset input[type=range]{opacity:.45}
+.slider.locked input{filter:grayscale(1);opacity:.35;cursor:not-allowed}
 .wi{color:var(--warm)}
 .rep.warn{color:var(--warm);font-weight:500}
 .slider{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:4px 14px;align-items:center;margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
@@ -86,7 +87,7 @@ footer p{margin:4px 0;max-width:80ch}
 </style></head><body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
 <h1>How your final exam score could affect your course grade</h1>
-<p class="lede">ECON 211. Problem sets count <b>10%</b>, quizzes <b>10%</b> (your two lowest quiz scores are dropped, and Canvas has already done this in your quiz average), and each of the four exams <b>20%</b>. If your final beats your lowest midterm, <b>the final replaces that midterm</b>, so it counts twice.</p>
+<p class="lede">ECON 211. Problem sets count <b>10%</b>, quizzes <b>10%</b> (your two lowest quiz scores are dropped, and Canvas has already done this in your quiz average), and each of the four exams <b>20%</b>. If your final exam score is higher than your lowest midterm score, <b>the final exam score replaces that midterm score</b>.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -111,7 +112,7 @@ footer p{margin:4px 0;max-width:80ch}
 
 <section class="out">
 <div class="slider">
-<label for="fr">If you score this on the final<span class="hint">drag, or type a score from 0 to 100</span></label>
+<label for="fr">If you score this on the final<span class="hint" id="frHint">drag, or type a score from 0 to 100</span></label>
 <input id="fr" type="range" min="0" max="100" step="1" value="80">
 <input id="f" type="number" inputmode="decimal" min="0" max="100" step="any" aria-label="Final exam score">
 </div>
@@ -233,6 +234,10 @@ function update(src,ev){
   const ps=R.ps.n,qz=R.qz.n,ex=[R.e1.n,R.e2.n,R.e3.n],t=R.tgt.n;
   const f=R.f.n;
   $('fr').parentElement.classList.toggle('unset',f==null);
+  const ready=['ps','qz','e1','e2','e3'].every(k=>R[k].n!=null&&!R[k].bad);
+  $('fr').disabled=$('f').disabled=!ready;
+  $('fr').parentElement.classList.toggle('locked',!ready);
+  $('frHint').textContent=ready?'drag, or type a score from 0 to 100':'fill in all five scores first';
   try{const o={};ids.forEach(k=>o[k]=$(k).value);localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
   const bad=['ps','qz','e1','e2','e3','f'].filter(k=>R[k].bad);
   if(bad.length){
