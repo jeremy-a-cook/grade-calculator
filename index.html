@@ -23,7 +23,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Fira Sans",s
 h1,h2,.big,.answer,.ctitle,.group,.slider label,summary,.fig svg{font-family:"Fira Sans Condensed","Fira Sans",system-ui,sans-serif}
 h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;font-weight:700;margin:0 0 10px;text-wrap:balance}
 h2{font-size:22px;line-height:1.2;font-weight:600;margin:0 0 12px}
-.lede{max-width:68ch;margin:0;color:var(--mute);font-size:17px}
+.intro{width:fit-content;max-width:100%}
+.lede{contain:inline-size;margin:0;color:var(--mute);font-size:17px}
 .lede b{color:var(--ink);font-weight:600}
 .calc{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
 .card{background:var(--card);border:0;border-top:1px solid var(--ink);border-radius:0;padding:20px}
@@ -86,8 +87,8 @@ footer p{margin:4px 0;max-width:80ch}
 @media(max-width:780px){.calc{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
 <header class="band" style="padding-bottom:0"><div class="wrap">
-<h1>How your final exam score could affect your course grade</h1>
-<p class="lede">ECON 211. Problem sets count <b>10%</b>, quizzes <b>10%</b> (your two lowest quiz scores are dropped, and Canvas has already done this in your quiz average), and each of the four exams <b>20%</b>. If your final exam score is higher than your lowest midterm score, <b>the final exam score replaces that midterm score</b>.</p>
+<div class="intro"><h1>How your final exam score could affect your course grade</h1>
+<p class="lede">ECON 211. Problem sets count <b>10%</b>, quizzes <b>10%</b> (your two lowest quiz scores are dropped, and Canvas has already done this in your quiz average), and each of the four exams <b>20%</b>. If your final exam score is higher than your lowest midterm score, <b>the final exam score replaces that midterm score</b>.</p></div>
 </div></header>
 
 <main class="band"><div class="wrap">
